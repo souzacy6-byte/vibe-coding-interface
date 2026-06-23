@@ -1,0 +1,237 @@
+```html
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coding Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Sidebar Mobile Header -->
+    <div class="md:hidden bg-gray-950 p-4 flex items-center justify-between border-b border-gray-800">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 p-2 rounded-lg">
+                <i class="fa-solid fa-terminal text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-gray-100">Vibe Coding</h1>
+            </div>
+        </div>
+        <button id="menuBtn" class="text-gray-400 hover:text-white">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Lateral -->
+    <div id="sidebar" class="w-full md:w-64 bg-gray-950 border-r border-gray-800 flex-col transition-all hidden md:flex absolute md:relative z-10 h-full">
+        <div class="p-4 border-b border-gray-800 items-center gap-3 hidden md:flex">
+            <div class="bg-blue-600 p-2 rounded-lg">
+                <i class="fa-solid fa-terminal text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-gray-100">Vibe Coding</h1>
+                <p class="text-xs text-gray-500">Claude-Fable-5</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2">
+            <button onclick="switchTab('chat')" id="tab-chat" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors bg-gray-800 text-blue-400">
+                <i class="fa-regular fa-message w-5 text-center"></i>
+                <span class="text-sm font-medium">Chat</span>
+            </button>
+            <button onclick="switchTab('config')" id="tab-config" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-gray-400 hover:bg-gray-800/50 hover:text-gray-200">
+                <i class="fa-solid fa-gear w-5 text-center"></i>
+                <span class="text-sm font-medium">Configurações</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-800">
+            <div class="flex items-center gap-2 text-xs text-green-500 bg-green-500/10 px-3 py-2 rounded-md">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Sistema Ativo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 flex flex-col h-full bg-gray-900 relative">
+        
+        <!-- VIEW: CHAT -->
+        <div id="view-chat" class="flex-1 flex flex-col h-full">
+            <div id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-6">
+                <!-- Mensagem Inicial -->
+                <div class="flex justify-start">
+                    <div class="max-w-[85%] md:max-w-3xl rounded-2xl px-5 py-4 bg-gray-800 text-gray-200 border border-gray-700">
+                        <div class="flex items-center gap-2 mb-2 text-blue-400 text-xs font-bold uppercase tracking-wider">
+                            <i class="fa-solid fa-microchip"></i> Vibe-Coding
+                        </div>
+                        <div class="text-sm whitespace-pre-wrap leading-relaxed">Olá! Sou o Vibe-Coding-Claude-Fable-5. A minha interface já está a funcionar! No entanto, ainda preciso que ligue o servidor Python no seu PC com o ficheiro de 15GB para gerar respostas reais.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicador a escrever -->
+            <div id="typing-indicator" class="hidden justify-start p-4 pt-0">
+                 <div class="bg-gray-800 border border-gray-700 rounded-2xl px-5 py-4 flex items-center gap-3 text-gray-400">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <span class="text-sm">A gerar código...</span>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-4 bg-gray-900 border-t border-gray-800">
+                <form id="chat-form" class="max-w-4xl mx-auto relative flex items-center">
+                    <input
+                        type="text"
+                        id="message-input"
+                        placeholder="Escreva a sua mensagem..."
+                        class="w-full bg-gray-800 border border-gray-700 text-gray-100 rounded-xl pl-4 pr-12 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent placeholder-gray-500 shadow-lg"
+                        autocomplete="off"
+                    >
+                    <button 
+                        type="submit"
+                        id="send-btn"
+                        class="absolute right-2 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- VIEW: CONFIGURAÇÕES -->
+        <div id="view-config" class="hidden flex-1 overflow-y-auto p-4 md:p-8 max-w-5xl mx-auto w-full">
+            <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-file-code text-blue-500"></i> Sobre o Modelo
+            </h2>
+            
+            <div class="bg-gray-800/50 border border-gray-700 rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-semibold text-white mb-4">Informações</h3>
+                <p class="text-gray-400 text-sm mb-4">Esta interface está pronta para se ligar ao modelo <span class="text-blue-400">lazarus19/Vibe-Coding-Claude-Fable-5</span>.</p>
+                <div class="bg-blue-900/20 border border-blue-800/50 rounded-lg p-4">
+                    <p class="text-xs text-blue-200">
+                        <strong>Atenção:</strong> Como este site está alojado na Netlify (que não suporta Python ou ficheiros de 15GB), deve alterar o código desta página (a variável <code>API_URL</code>) para apontar para o seu PC (usando Ngrok) ou para um servidor na nuvem com GPU.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // === CONFIGURAÇÃO DA API ===
+        // Aqui é onde o seu telemóvel/Netlify vai tentar encontrar o cérebro (o Python).
+        // Se usar o Ngrok no seu PC, cole aqui o URL que o Ngrok gerar.
+        const API_URL = "http://localhost:8000/chat"; 
+
+        // === Lógica da Interface ===
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const chatContainer = document.getElementById('chat-container');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const sendBtn = document.getElementById('send-btn');
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+
+        // Menu Mobile
+        menuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden');
+        });
+
+        // Trocar Abas
+        function switchTab(tabId) {
+            document.getElementById('view-chat').classList.add('hidden');
+            document.getElementById('view-config').classList.add('hidden');
+            document.getElementById('tab-chat').className = "w-full flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-gray-400 hover:bg-gray-800/50 hover:text-gray-200";
+            document.getElementById('tab-config').className = "w-full flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-gray-400 hover:bg-gray-800/50 hover:text-gray-200";
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = "w-full flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors bg-gray-800 text-blue-400";
+            
+            if(window.innerWidth < 768) {
+                sidebar.classList.add('hidden');
+            }
+        }
+
+        // Adicionar mensagem à tela
+        function appendMessage(role, content) {
+            const div = document.createElement('div');
+            div.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+            
+            let innerHTML = '';
+            if (role === 'user') {
+                innerHTML = `
+                    <div class="max-w-[85%] md:max-w-3xl rounded-2xl px-5 py-4 bg-blue-600 text-white">
+                        <div class="text-sm whitespace-pre-wrap leading-relaxed">${content}</div>
+                    </div>`;
+            } else {
+                innerHTML = `
+                    <div class="max-w-[85%] md:max-w-3xl rounded-2xl px-5 py-4 bg-gray-800 text-gray-200 border border-gray-700">
+                        <div class="flex items-center gap-2 mb-2 text-blue-400 text-xs font-bold uppercase tracking-wider">
+                            <i class="fa-solid fa-microchip"></i> Vibe-Coding
+                        </div>
+                        <div class="text-sm whitespace-pre-wrap leading-relaxed">${content}</div>
+                    </div>`;
+            }
+            
+            div.innerHTML = innerHTML;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Lidar com o envio da mensagem
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Bloquear input e mostrar utilizador
+            messageInput.value = '';
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+            appendMessage('user', message);
+            typingIndicator.classList.remove('hidden');
+            typingIndicator.classList.add('flex');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            try {
+                // Tenta ligar ao servidor Python (Backend)
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (!response.ok) throw new Error('Servidor não respondeu corretamente.');
+
+                const data = await response.json();
+                appendMessage('ai', data.reply || data.response);
+
+            } catch (error) {
+                console.error("Erro na API:", error);
+                appendMessage('ai', `⚠️ Erro de ligação: Não foi possível contactar o cérebro (servidor Python) em ${API_URL}.\n\nSe estiver a usar o telemóvel, lembre-se de que o ficheiro .safetensors de 15GB e o código Python devem estar a correr num PC e deve colocar aqui o link público gerado (ex: Ngrok).`);
+            } finally {
+                // Desbloquear input
+                typingIndicator.classList.add('hidden');
+                typingIndicator.classList.remove('flex');
+                messageInput.disabled = false;
+                sendBtn.disabled = false;
+                messageInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
+
+```
